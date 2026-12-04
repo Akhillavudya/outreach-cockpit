@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Outreach Cockpit</title>
+    <!--
+      The theme has to be on <html> before the first paint, or a reload shows
+      one frame of the wrong ground. Blocking, tiny, and inline on purpose:
+      a deferred script or a React effect both run after that frame.
+
+      Stored choice wins; with no choice stored we follow the OS; with neither
+      available we open dark, which is what this tool is mostly used in.
+    -->
+    <script>
+      (function () {
+        var t;
+        try {
+          t = localStorage.getItem("cockpit-theme");
+        } catch (e) {}
+        if (t !== "light" && t !== "dark") {
+          t =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

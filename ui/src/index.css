@@ -1,0 +1,343 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Fonts, self-hosted so the tool looks the same offline as on wifi.
+
+   Pointed at the Latin files directly rather than importing the package
+   entry points: those pull in Cyrillic, Greek and Vietnamese subsets, which
+   this app will never render and which would ship in cockpit/static/ anyway.
+   Latin-ext is kept - it carries the accented characters that turn up in
+   business names.
+--------------------------------------------------------------------------- */
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 700;
+  src: url("@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 700;
+  src: url("@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-ext-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2")
+    format("woff2");
+}
+
+/* ---------------------------------------------------------------------------
+   The palette. Two themes, one set of names.
+
+   The look is a surveyor's call list: cold slate paper, ruled in hairlines,
+   marked in brass. Amber is the pen - it means "worth your attention". Jade
+   appears only where something is confirmed sent, so it stays meaningful.
+   Every number in this app is set in mono, because the tool is a tally.
+
+   Two rules keep the two themes honest:
+
+   1. Every colour is declared HERE as a raw `--c-*` custom property, and the
+      Tailwind tokens below only ever point at these. A theme swap is then a
+      re-declaration of a dozen properties, not a second stylesheet - and no
+      component can drift, because no component names a colour.
+   2. What a colour MEANS never changes between themes, only what it is.
+      Brass is "worth your attention" on both. In light it has to be a much
+      deeper brass, because #eba845 on paper is 1.9:1 and unreadable; the
+      name carries over, the hex does not.
+
+   Contrast is checked against the theme's own `base`, and every text-carrying
+   token clears WCAG 2.2 AA (4.5:1). `faint` used to sit at 3.4:1 while being
+   used for real text in 106 places - it is now 5:1 in both themes.
+--------------------------------------------------------------------------- */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --c-base: #080a10; /* page                                    */
+  --c-surface: #10141e; /* cards, rails                          */
+  --c-raised: #1a2030; /* inputs, hover                          */
+  --c-line: #262e42; /* hairlines                                */
+  --c-ink: #e8ecf5; /* primary text            17.2:1 on base    */
+  --c-dim: #8e9ab4; /* secondary text           6.8:1 on base    */
+  --c-faint: #7e8aa6; /* tertiary text            5.6:1 on base  */
+
+  --c-signal: #eba845; /* the pen: accent, focus, marks  9.3:1   */
+  --c-signal-ink: #2a1c05; /* text on a signal fill             */
+  --c-jade: #3fbf8c; /* confirmed / sent               8.5:1     */
+  --c-alarm: #e8664d; /* over threshold                 5.6:1    */
+  --c-accent: #8b7ff5; /* chrome only - nav, brand       6.1:1   */
+
+  /* The ambient wash. Three soft lights well below the page, so the ground
+     is not one flat fill - this is most of what reads as "expensive". They
+     carry no meaning and are never the only thing marking a state. */
+  --c-mesh: radial-gradient(
+      900px 520px at 8% -10%,
+      rgba(139, 127, 245, 0.16),
+      transparent 62%
+    ),
+    radial-gradient(
+      780px 460px at 96% 0%,
+      rgba(63, 191, 140, 0.085),
+      transparent 60%
+    ),
+    radial-gradient(
+      680px 420px at 22% 108%,
+      rgba(235, 168, 69, 0.06),
+      transparent 58%
+    );
+  --c-grid: rgba(255, 255, 255, 0.028); /* the dot ruling        */
+  --c-noise-opacity: 0.026;
+  --c-noise-blend: overlay;
+
+  /* A card sits slightly above the base, the way a paper card sits above a
+     desk: a hairline of light along its top edge, a soft shadow pooling
+     under it. Restrained on purpose - this is a ledger, not a poster. */
+  --c-sheen: rgba(255, 255, 255, 0.035); /* the light down a card face */
+  --c-edge: rgba(255, 255, 255, 0.16); /* the lit top edge        */
+  --c-shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.045) inset,
+    0 18px 40px -24px rgba(0, 0, 0, 0.8), 0 4px 12px -6px rgba(0, 0, 0, 0.55);
+  --c-shadow-pop: 0 26px 64px -20px rgba(0, 0, 0, 0.82);
+  --c-shadow-signal: 0 8px 22px -10px rgba(235, 168, 69, 0.55);
+  --c-well: inset 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+  --c-glass: rgba(16, 20, 30, 0.62); /* rails and the top strip  */
+}
+
+/* Light is warm paper, not clinical white. Brass on a cool white reads as
+   mustard; on an off-white with a little warmth in it, it reads as ink on
+   good stock - which is the thing this app has always been pretending to be.
+   Every accent is darkened to earn its 4.5:1 against paper. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --c-base: #faf8f4;
+  --c-surface: #ffffff;
+  --c-raised: #f2eee7;
+  --c-line: #e2dbcf;
+  --c-ink: #191713; /* 18.9:1 on base */
+  --c-dim: #5f584c; /*  6.7:1 on base */
+  --c-faint: #6d6558; /*  5.5:1 on base */
+
+  --c-signal: #86590c; /*  5.8:1 - the same brass, fired darker */
+  --c-signal-ink: #fff9ee; /* text on a signal fill              */
+  --c-jade: #0c7049; /*  5.8:1 */
+  --c-alarm: #b83218; /*  5.6:1 */
+  --c-accent: #5b4fd1; /*  5.7:1 */
+
+  --c-mesh: radial-gradient(
+      900px 520px at 8% -10%,
+      rgba(91, 79, 209, 0.075),
+      transparent 62%
+    ),
+    radial-gradient(
+      780px 460px at 96% 0%,
+      rgba(15, 122, 83, 0.05),
+      transparent 60%
+    ),
+    radial-gradient(
+      680px 420px at 22% 108%,
+      rgba(134, 89, 12, 0.05),
+      transparent 58%
+    );
+  --c-grid: rgba(25, 23, 19, 0.038);
+  --c-noise-opacity: 0.02;
+  --c-noise-blend: multiply;
+
+  --c-sheen: rgba(255, 255, 255, 0.7);
+  --c-edge: rgba(25, 23, 19, 0.06);
+  --c-shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.9) inset,
+    0 14px 34px -22px rgba(58, 48, 30, 0.4), 0 3px 10px -6px rgba(58, 48, 30, 0.14);
+  --c-shadow-pop: 0 26px 60px -22px rgba(58, 48, 30, 0.32);
+  --c-shadow-signal: 0 8px 20px -10px rgba(134, 89, 12, 0.45);
+  --c-well: inset 0 1px 3px 0 rgba(58, 48, 30, 0.09);
+  --c-glass: rgba(255, 255, 255, 0.72);
+}
+
+/* ---------------------------------------------------------------------------
+   Tokens. Names only - every value is a pointer into the block above, which
+   is what lets the theme swap at runtime with no second build.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-base: var(--c-base);
+  --color-surface: var(--c-surface);
+  --color-raised: var(--c-raised);
+  --color-line: var(--c-line);
+  --color-ink: var(--c-ink);
+  --color-dim: var(--c-dim);
+  --color-faint: var(--c-faint);
+
+  --color-signal: var(--c-signal);
+  --color-signal-ink: var(--c-signal-ink);
+  --color-jade: var(--c-jade);
+  --color-alarm: var(--c-alarm);
+  --color-accent: var(--c-accent);
+
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+
+  --radius-card: 5px;
+
+  --shadow-card: var(--c-shadow-card);
+  --shadow-pop: var(--c-shadow-pop);
+  --shadow-signal: var(--c-shadow-signal);
+  --shadow-well: var(--c-well);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-base);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+    position: relative;
+  }
+
+  /* The ambient wash and the ruling, painted behind everything and fixed, so
+     scrolling a long list does not drag the light around with it. Both are
+     decoration and neither is ever the only thing carrying a state, so they
+     sit under `pointer-events: none` and out of the accessibility tree. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(var(--c-grid) 1px, transparent 1px),
+      var(--c-mesh);
+    background-size: 26px 26px, auto;
+  }
+
+  /* A film of grain over the whole page. It is the difference between a flat
+     screen fill and a printed surface, and at 2.6% it is felt, not seen. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: var(--c-noise-opacity);
+    mix-blend-mode: var(--c-noise-blend);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Headings are set tighter and heavier than body copy rather than in a
+     second typeface. Plex has the weight axis to do it, and one family that
+     is used well beats two that merely coexist. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.014em;
+  }
+
+  /* Digits must line up in every table and tally. */
+  code,
+  kbd,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-signal-ink);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line);
+    border-radius: 99px;
+    border: 3px solid var(--color-base);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-faint);
+  }
+}
+
+@layer components {
+  /* An eyebrow. Small, spaced, mono - it labels a region, it is not a heading. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+
+  /* A card face: a wash of light falling off down the panel, and a lit
+     hairline across its top edge where it catches the room. Two gradients
+     and a pseudo-element - no images, nothing to load. */
+  .sheet {
+    position: relative;
+    background-image: linear-gradient(
+      180deg,
+      var(--c-sheen),
+      transparent 46%
+    );
+  }
+  .sheet::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 14px;
+    right: 14px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--c-edge), transparent);
+  }
+
+  /* Rails and the top strip float over the wash rather than covering it. */
+  .glass {
+    background: var(--c-glass);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

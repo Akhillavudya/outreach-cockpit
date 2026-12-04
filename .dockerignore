@@ -1,0 +1,21 @@
+# Keep the build context small and keep secrets and live data out of the
+# image. data/ and output/ arrive at runtime through the bind mount instead -
+# baking a database into an image means the copy you edit and the copy that
+# ships drift apart silently.
+.git
+.gitignore
+.env
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+ui/node_modules/
+ui/dist/
+*.tsbuildinfo
+
+data/
+output/
+backups/
+
+*.md

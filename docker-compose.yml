@@ -1,0 +1,61 @@
+# One service, because the app is one process. `docker compose up -d` is the
+# whole thing - no Vite, no second terminal.
+#
+#   docker compose up -d --build     first time, and after a code change
+#   docker compose logs -f           what the server is saying
+#   docker compose down              stop it
+#
+# restart: unless-stopped is what makes it come back on its own. On Windows it
+# starts when Docker Desktop does (Settings -> General -> Start Docker Desktop
+# when you sign in); on a cloud instance, when the docker service does, which
+# is at boot.
+
+services:
+  cockpit:
+    build: .
+    image: outreach-cockpit:latest
+    container_name: outreach-cockpit
+    restart: unless-stopped
+
+    # 0.0.0.0 inside the container is already set in the Dockerfile's CMD, so
+    # this decides who can reach it. As published here, anyone who can route to
+    # this machine on 8000 can - and the cockpit has no login. Change to
+    # "127.0.0.1:8000:8000" to make it this machine only, and read the sharing
+    # section of DEPLOY.md before putting it on a public IP.
+    ports:
+      - "8000:8000"
+
+    environment:
+      # Never UTC. config.work_day() rolls the outreach day over at 5am local,
+      # and the cap, the queue and the dashboard all read it.
+      TZ: Asia/Kolkata
+
+    volumes:
+      # The whole checkout, not just data/. Three reasons, all load-bearing:
+      # cockpit/places.py rewrites config.yaml through os.replace(), which
+      # fails across a single-file mount; runner.py shells out to run.py in
+      # this directory; and output/*.xlsx is a file you open in Excel, so it
+      # has to be a real folder on your machine.
+      - .:/app
+
+    # Chromium's sandbox uses namespaces Docker's default seccomp profile
+    # blocks, and shared memory it will exhaust at /dev/shm's default 64MB.
+    # Both are the documented way to run Playwright in a container.
+    ipc: host
+    security_opt:
+      - seccomp:unconfined
+
+    # UID 1000 owns the checkout on a normal Linux login account, so the
+    # container writes leads.db as you rather than as root. If `id -u` says
+    # something else, put APP_UID/APP_GID in .env. Ignored on Docker Desktop.
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+
+    healthcheck:
+      # /api/meta is the cheapest honest answer: it touches the database and
+      # reports whether the Gemini key is loaded.
+      test: ["CMD", "python", "-c",
+             "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/meta',timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 40s
+      retries: 3

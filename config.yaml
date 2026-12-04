@@ -1,0 +1,368 @@
+﻿# Everything you'd want to change without touching code lives here.
+
+agency:
+  # Goes into the pre-typed WhatsApp message. {name} is the business name.
+  whatsapp_message: >-
+    Hi {name}, I build websites for local businesses here in {city}.
+    I had a look at your Google listing - would you be open to a quick chat?
+
+source:
+  name: gmaps          # gmaps | places_api  (places_api arrives when you add billing)
+  limit: 60            # cap per city+category when the city has no localities listed
+  per_locality: 20     # cap per locality search
+  max_per_category: 400  # overall cap per city+category once localities are combined
+  headless: true       # false to watch the browser work, useful when it breaks
+  pace_seconds: 1.2    # delay between listings; raise it if Google starts blocking
+  cache_days: 7        # re-use scraped results younger than this
+
+website_check:
+  enabled: true
+  workers: 8           # parallel site fetches
+
+filters:
+  # A business needs one way in. A phone number is the good one; failing that,
+  # an Instagram profile, which is what a salon with no number on its listing
+  # has usually put in the website slot - the DM reaches the owner, it just
+  # isn't a call. With neither it is dropped at scrape time: never checked for
+  # a website, never stored, never on a sheet. Rows already in the database
+  # from before still go to SKIPPED instead of the call list. Set false to
+  # keep them everywhere.
+  skip_no_phone: true
+  # Franchise outlets rarely decide anything locally. Set false to keep them
+  # in the list - they'll still rank low because the score penalises chains.
+  skip_chains: true
+
+# Matched case-insensitively against the business name.
+chain_names:
+  - Apollo
+  - Lakme
+  - LakmÃ©
+  - VLCC
+  - Naturals
+  - Jawed Habib
+  - Cult.fit
+  - Cure.fit
+  - Gold's Gym
+  - Anytime Fitness
+  - Talwalkars
+  - Clove Dental
+  - Sabka Dentist
+  - Kaya Clinic
+  - Dr. Batra
+  - Enrich Salon
+  - Green Trends
+  - Toni & Guy
+  - Fortis
+  - Max Healthcare
+
+# What you sell, so you don't retype it each run.
+categories:
+  - Dental Clinics
+  - Dermatology Clinics
+  - Physiotherapy Clinics
+  - Salons & Spas
+  - Makeup Studios
+  - Gyms
+  - Wedding Photographers
+  - Event Planners
+  - Decorators
+  - Banquet Halls
+
+cities:
+  - Shillong
+  - Guwahati
+  - Agartala
+  - Imphal
+  - Dimapur
+  - Aizawl
+  - Itanagar
+  - Tezpur
+  - Devarakonda
+  - Tura
+  - Jowai
+  - Nongstoin
+  - Nongpoh
+  - Williamnagar
+  - Cherrapunji
+  - Baghmara
+  - Khliehriat
+  - Byrnihat
+  - Resubelpara
+  - Mairang
+  - Ampati
+  - Mawkyrwat
+
+# One Google Maps search per locality, instead of one per city.
+#
+# A single city-wide search stops feeding results long before it has run out
+# of businesses - ask for "Dental Clinics in Shillong" and you get a couple
+# of dozen when there are far more. Asking locality by locality gets past
+# that ceiling; the heavy overlap between neighbouring localities is thrown
+# away on the place id, so it costs listing pages, not duplicate leads.
+#
+# Delete a city's list to go back to one city-wide search for it. Add any
+# locality you know and it gets swept on the next --refresh. Shillong's list
+# is yours; the rest are a starting point worth checking against how you
+# actually think about each city.
+localities:
+  Shillong:
+    - Police Bazar
+    - Laitumkhrah
+    - Secretariat Hills
+    - Nongthymmai
+    - Laban
+    - Mawlai
+    - Malki
+    - Rynjah
+    - Nongrim Hills
+    - Dhankheti
+    - Motphran
+    - Jaiaw
+    - Upper Shillong
+    - Mawprem
+    - Nongmensong
+    - Golf Links
+    - Lumdiengjri
+    - Fire Brigade
+    - Barik Point
+    - Madanrting
+    - Umpling
+    - Lachumiere
+    - Bishnupur
+    - Happy Valley
+    - Bara Bazar
+    - Polo
+    - Jail Road
+    - GS Road
+    - Keating Road
+    - Rilbong
+    - Mawkhar
+    - Wahingdoh
+
+  Guwahati:
+    - Paltan Bazaar
+    - Fancy Bazar
+    - Pan Bazaar
+    - Uzan Bazar
+    - Silpukhuri
+    - Chandmari
+    - Zoo Road
+    - GS Road
+    - Ulubari
+    - Bhangagarh
+    - Ganeshguri
+    - Dispur
+    - Six Mile
+    - Beltola
+    - Hatigaon
+    - Kahilipara
+    - Maligaon
+    - Jalukbari
+    - Adabari
+    - Noonmati
+    - Narengi
+    - Lokhra
+    - Khanapara
+    - Rehabari
+
+  Agartala:
+    - Krishnanagar
+    - Banamalipur
+    - Battala
+    - Math Chowmuhani
+    - Dhaleswar
+    - Bardowali
+    - Joynagar
+    - Abhoynagar
+    - Kunjaban
+    - Ramnagar
+    - College Tilla
+    - Airport Road
+    - Melarmath
+    - Nagerjala
+
+  Imphal:
+    - Thangal Bazar
+    - Paona Bazar
+    - Uripok
+    - Sagolband
+    - Singjamei
+    - Kwakeithel
+    - Chingmeirong
+    - Lamphelpat
+    - Porompat
+    - Khurai
+    - Mantripukhri
+    - Nagamapal
+
+  Dimapur:
+    - Circular Road
+    - Hong Kong Market
+    - Nyamo Lotha Road
+    - Purana Bazar
+    - Duncan Basti
+    - Signal Basti
+    - Half Nagarjan
+    - Chumukedima
+    - Burma Camp
+    - Sewak Road
+
+  Aizawl:
+    - Dawrpui
+    - Bara Bazar
+    - Chanmari
+    - Zarkawt
+    - Ramhlun
+    - Bawngkawn
+    - Khatla
+    - Republic Veng
+    - Electric Veng
+    - Zuangtui
+
+  Itanagar:
+    - Ganga Market
+    - Bank Tinali
+    - Naharlagun
+    - Nirjuli
+    - Chandranagar
+    - Zero Point
+    - Papu Nallah
+    - Jullang
+    
+  # Bamunimaidan used to be listed here - it's a Guwahati neighbourhood, and
+  # searching it under Tezpur is what dragged Guwahati salons onto the sheet.
+  # Localities must belong to their own city; anything else asks Google to
+  # search somewhere you aren't calling.
+  Tezpur:
+  - Mission Chariali
+  - Dekargaon
+  - Mahabhairab
+  - Ketekibari
+  - Salonibari
+  - Chitralekha Udyan
+  - Paruwa Chariali
+  - Darrang College Road
+  - Kacharigaon
+  - Dolabari
+
+  Devarakonda:
+    - Devarakonda
+
+  Tura:
+    - Tura Bazar
+    - Tura Main Road
+    - Hawakhana
+    - Akonggre
+    - Dobasipara
+    - Bokmagre
+    - Chandmari
+    - Babupara
+    - Dakopgre
+    - Araimile
+    - Nazingpara
+
+  Jowai:
+    - Iawmusiang
+    - Panaliar
+    - Ladthadlaboh
+    - Mihmyntdu
+    - Dulong
+    - Loomkyrwiang
+
+  Nongstoin:
+    - Nongstoin Bazar
+    - Main Bazar
+    - Nongstoin Main Road
+    - Nongstoin Market
+
+  Nongpoh:
+    - Nongpoh Bazar
+    - Main Bazar
+    - Nongpoh Main Road
+
+  Williamnagar:
+    - Williamnagar Bazar
+    - Main Bazar
+    - Dobu
+
+  Cherrapunji:
+    - Sohra Bazar
+    - Main Bazar
+    - Nongsawlia
+
+  Baghmara:
+    - Baghmara Bazar
+    - Main Bazar
+    - Main Road
+
+  Khliehriat:
+    - Khliehriat Bazar
+    - Main Bazar
+    - Main Road
+
+  Byrnihat:
+    - Byrnihat Bazar
+    - Main Bazar
+    - GS Road
+
+  Resubelpara:
+    - Resubelpara Bazar
+    - Main Bazar
+
+  Mairang:
+    - Mairang Bazar
+    - Main Bazar
+
+  Ampati:
+    - Ampati Bazar
+    - Main Bazar
+
+  Mawkyrwat:
+    - Mawkyrwat Bazar
+    - Main Bazar
+
+# Openers written onto the PITCH sheet. Leave a key out to use the default.
+pitches: {}
+
+# --------------------------------------------------------------------------
+# Outreach cockpit. run.py ignores this block entirely; only cockpit/ reads it.
+#
+# The cap is how many messages you will send in a day. It starts deliberately
+# low and grows by ramp_step every week - a brand new number that sends sixty
+# cold messages on day one gets reported, and a reported number ends the whole
+# operation rather than one conversation. If block+negative goes over
+# health_threshold across the last health_window worked leads, the ramp is held
+# at daily_cap until it recovers.
+# --------------------------------------------------------------------------
+cockpit:
+  daily_cap: 25
+  ramp_step: 5
+  ramp_ceiling: 60
+  health_window: 40
+  health_threshold: 0.15
+  followup_days: [3, 5]     # touch 1 -> +3 -> touch 2 -> +5 -> touch 3
+  link_scheme: web          # web (web.whatsapp.com, new tab) | whatsapp | wa.me
+
+states:
+  Shillong: Meghalaya
+  Guwahati: Assam
+  Agartala: Tripura
+  Imphal: Manipur
+  Dimapur: Nagaland
+  Aizawl: Mizoram
+  Itanagar: Arunachal Pradesh
+  Tezpur: Assam
+  Devarakonda: Telangana
+  Tura: Meghalaya
+  Jowai: Meghalaya
+  Nongstoin: Meghalaya
+  Nongpoh: Meghalaya
+  Williamnagar: Meghalaya
+  Cherrapunji: Meghalaya
+  Baghmara: Meghalaya
+  Khliehriat: Meghalaya
+  Byrnihat: Meghalaya
+  Resubelpara: Meghalaya
+  Mairang: Meghalaya
+  Ampati: Meghalaya
+  Mawkyrwat: Meghalaya

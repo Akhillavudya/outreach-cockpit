@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.python/
+
+# Secrets
+.env
+.env.*
+
+# Node
+node_modules/
+*.tsbuildinfo
+
+# Lead data - real businesses and phone numbers, never pushed.
+#   data/     the database, donotcall/clients CSVs, scrape logs and cache
+#   output/   the call sheets
+#   backups/  copies of the call sheets, config.yaml and the database
+data/
+output/
+backups/
+*.db
+*.xlsx
+
+# Deliberately NOT ignored:
+#   cockpit/static/  the built UI; the server serves it in production
